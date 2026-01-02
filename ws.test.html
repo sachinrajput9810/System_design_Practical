@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h3 id="title"></h3>
+<button onclick="sendMsg()">Send Message</button>
+
+<script>
+  const userId = prompt("Enter userId (userA / userB)");
+  document.getElementById("title").innerText = "Logged in as: " + userId;
+
+  const socket = new WebSocket("ws://localhost:8080/ws/chat");
+
+  socket.onopen = () => {
+    socket.send(JSON.stringify({
+      type: "REGISTER",
+      userId: userId
+    }));
+  };
+
+  socket.onmessage = (event) => {
+    alert("Received: " + event.data);
+  };
+
+  function sendMsg() {
+    const toUser = prompt("Send message to?");
+    const msg = prompt("Message?");
+    socket.send(JSON.stringify({
+      type: "CHAT",
+      to: toUser,
+      message: msg
+    }));
+  }
+</script>
+
+</body>
+</html>
